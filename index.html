@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ENBLA BET</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+  body { background:#050505; color:#fff; padding-bottom:90px; overflow-x:hidden; }
+  body::before { content:''; position:fixed; top:-150px; left:-100px; width:400px; height:400px; background:radial-gradient(circle,#10b98140,transparent 70%); filter:blur(80px); pointer-events:none; z-index:0; animation:float 8s ease-in-out infinite; }
+  body::after { content:''; position:fixed; bottom:50px; right:-120px; width:360px; height:360px; background:radial-gradient(circle,#f59e0b40,transparent 70%); filter:blur(80px); pointer-events:none; z-index:0; animation:float 10s ease-in-out infinite reverse; }
+  @keyframes float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(20px,-20px)} }
+  .container { position:relative; z-index:1; }
+
+  .topbar { display:flex; justify-content:space-between; align-items:center; padding:16px 18px; background:linear-gradient(180deg,#0a0a0a,#000); border-bottom:1px solid #1a1a1a; position:sticky; top:0; z-index:50; }
+  .logo { display:flex; align-items:center; gap:8px; font-size:20px; font-weight:900; background:linear-gradient(135deg,#10b981,#fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .logo span { font-size:24px; }
+  .balance-box { display:flex; align-items:center; gap:10px; }
+  .bal-pill { background:linear-gradient(145deg,#1a2a1a,#0f1a0f); border:1px solid #10b98144; padding:8px 14px; border-radius:14px; display:flex; align-items:center; gap:6px; box-shadow:0 4px 14px rgba(16,185,129,.2); }
+  .bal-pill .b { color:#fbbf24; font-weight:900; font-size:15px; }
+  .dep-btn { background:linear-gradient(145deg,#10b981,#059669); color:#000; border:none; padding:10px 16px; border-radius:12px; font-weight:900; font-size:13px; cursor:pointer; box-shadow:0 6px 16px rgba(16,185,129,.4), inset 0 2px 0 rgba(255,255,255,.3); }
+
+  .banner { margin:14px 16px; padding:22px; border-radius:24px; background:linear-gradient(135deg,#0f2a1a,#052a1a 40%,#0a0a0a); border:1px solid #10b98144; box-shadow:0 20px 50px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.1); position:relative; overflow:hidden; }
+  .banner::before { content:''; position:absolute; top:-50px; right:-50px; width:180px; height:180px; background:radial-gradient(circle,#10b98150,transparent 70%); border-radius:50%; }
+  .banner h2 { font-size:22px; font-weight:900; line-height:1.2; position:relative; z-index:1; }
+  .banner h2 span { color:#fbbf24; }
+  .banner p { color:#aaa; font-size:12px; margin-top:6px; position:relative; z-index:1; }
+  .banner .play-btn { background:linear-gradient(145deg,#10b981,#059669); color:#000; border:none; padding:12px 24px; border-radius:14px; font-weight:900; margin-top:14px; cursor:pointer; box-shadow:0 8px 20px rgba(16,185,129,.4); position:relative; z-index:1; }
+
+  .sec-title { margin:22px 18px 12px; font-size:16px; font-weight:900; display:flex; align-items:center; gap:8px; }
+  .sec-title::before { content:''; width:4px; height:18px; background:linear-gradient(#10b981,#fbbf24); border-radius:4px; }
+
+  .games { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 16px; }
+  .game { background:linear-gradient(145deg,#1a1a1a,#0f0f0f); border:1px solid #262626; border-radius:20px; padding:12px; box-shadow:0 12px 30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06); transition:transform .15s; cursor:pointer; text-align:center; overflow:hidden; }
+  .game:active { transform:scale(.96); }
+  .game img { width:100%; height:110px; object-fit:cover; border-radius:14px; margin-bottom:8px; box-shadow:0 6px 16px rgba(0,0,0,.6); }
+  .game .nm { font-weight:800; font-size:14px; }
+  .game .sub { color:#10b981; font-size:11px; margin-top:4px; font-weight:700; }
+
+  .game-card { margin:0 16px 14px; padding:22px; border-radius:24px; background:linear-gradient(145deg,#1a2a1a,#0f1a0f); border:1px solid #10b98133; box-shadow:0 20px 50px rgba(0,0,0,.8); }
+  .game-card .gh { display:flex; justify-content:space-between; align-items:center; }
+  .game-card .gh .gname { font-size:18px; font-weight:900; }
+  .game-card .gh .gclose { color:#888; font-size:13px; cursor:pointer; background:#1a1a1a; padding:6px 12px; border-radius:10px; border:1px solid #2a2a2a; }
+  .game-card .info { margin-top:12px; padding:14px; border-radius:16px; background:#0f0f0f; border:1px solid #1f1f1f; }
+  .game-card .info .lbl { color:#888; font-size:11px; text-transform:uppercase; letter-spacing:1px; }
+  .game-card .info .amt { font-size:32px; font-weight:900; color:#10b981; margin-top:6px; }
+  .game-card .actions { display:flex; gap:10px; margin-top:14px; }
+  .game-card .actions input { flex:1; background:#0f0f0f; border:1px solid #2a2a2a; border-radius:14px; padding:14px; color:#fff; font-size:15px; outline:none; }
+  .game-card .actions button { background:linear-gradient(145deg,#10b981,#059669); color:#000; border:none; padding:14px 22px; border-radius:14px; font-weight:900; cursor:pointer; box-shadow:0 8px 20px rgba(16,185,129,.4); }
+  .game-card .result { margin-top:14px; padding:16px; border-radius:16px; text-align:center; font-weight:900; font-size:16px; }
+  .result.win { background:#0f2a1a; color:#10b981; border:1px solid #10b98144; }
+  .result.lose { background:#2a0f0f; color:#ef4444; border:1px solid #ef444444; }
+  .result.playing { background:#1a1a2a; color:#60a5fa; border:1px solid #60a5fa44; }
+
+  .multiplier { text-align:center; font-size:48px; font-weight:900; color:#fbbf24; text-shadow:0 0 30px #fbbf2480; margin:18px 0; }
+  .multiplier.playing { animation:pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .plane { text-align:center; font-size:60px; margin:10px 0; transition:transform .2s; }
+  .plane.fly { animation:fly 1s infinite alternate; }
+  @keyframes fly { 0%{transform:translateY(0) rotate(0)} 100%{transform:translateY(-10px) rotate(10deg)} }
+
+  .nav { position:fixed; bottom:12px; left:12px; right:12px; height:70px; background:rgba(15,15,15,.95); backdrop-filter:blur(20px); border-radius:24px; border:1px solid #262626; display:flex; justify-content:space-around; align-items:center; box-shadow:0 16px 40px rgba(0,0,0,.8); z-index:100; }
+  .nv { display:flex; flex-direction:column; align-items:center; gap:3px; color:#666; font-size:10px; font-weight:700; cursor:pointer; padding:8px 12px; border-radius:14px; transition:all .2s; }
+  .nv .i { font-size:20px; }
+  .nv.active { color:#10b981; background:linear-gradient(145deg,#10b98120,#10b98108); }
+
+  .tab { display:none; animation:fadeIn .3s; }
+  .tab.active { display:block; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+
+  .card { margin:0 16px 14px; padding:20px; border-radius:22px; background:linear-gradient(145deg,#1a1a1a,#0f0f0f); border:1px solid #262626; box-shadow:0 14px 36px rgba(0,0,0,.7); }
+  .card .t { font-weight:800; font-size:15px; }
+  .card .s { color:#888; font-size:12px; margin-top:4px; }
+  .field { margin-top:14px; }
+  .field .lb { color:#888; font-size:11px; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; display:block; font-weight:700; }
+  .input, .select { width:100%; background:#0f0f0f; border:1px solid #2a2a2a; border-radius:14px; padding:16px; color:#fff; font-size:15px; outline:none; }
+  .btn { width:100%; border:none; padding:16px; border-radius:16px; font-size:15px; font-weight:900; margin-top:14px; cursor:pointer; background:linear-gradient(145deg,#10b981,#059669); color:#000; box-shadow:0 10px 28px rgba(16,185,129,.4); }
+  .btn.dark { background:linear-gradient(145deg,#2a2a2a,#1a1a1a); color:#fff; border:1px solid #333; }
+  .btn.orange { background:linear-gradient(145deg,#fbbf24,#f59e0b); }
+
+  .rank { display:flex; align-items:center; gap:12px; background:#141414; border:1px solid #222; border-radius:16px; padding:14px; margin:0 16px 10px; }
+  .rank .pos { width:28px; color:#10b981; font-weight:900; }
+  .rank .nm { flex:1; font-weight:800; font-size:14px; }
+  .rank .win { color:#fbbf24; font-weight:900; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="topbar">
+  <div class="logo"><span>🎲</span>ENBLA BET</div>
+  <div class="balance-box">
+    <div class="bal-pill"><span>💰</span><span class="b" id="balTop">0</span></div>
+    <button class="dep-btn" onclick="showTab('deposit', document.querySelectorAll('.nv')[1])">Deposit</button>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div id="lobby" class="tab active">
+  <div class="banner">
+    <h2>🎰 <span>Fast KENO</span><br>ሚሊዮን ዕድል!</h2>
+    <p>አሁን ይጫወቱ እና ያሸንፉ</p>
+    <button class="play-btn" onclick="openGame('aviator')">Play Now →</button>
+  </div>
+
+  <div class="sec-title">🔥 ጨዋታዎች</div>
+  <div class="games">
+    <div class="game" onclick="openGame('aviator')">
+      <img src="aviator.jpg" alt="Aviator">
+      <div class="nm">Aviator</div><div class="sub">2x - 100x</div>
+    </div>
+    <div class="game" onclick="openGame('dice')">
+      <img src="dice.jpg" alt="Dice Roll">
+      <div class="nm">Dice Roll</div><div class="sub">2x</div>
+    </div>
+    <div class="game" onclick="openGame('coin')">
+      <img src="coin.jpg" alt="Coin Flip">
+      <div class="nm">Coin Flip</div><div class="sub">2x</div>
+    </div>
+    <div class="game" onclick="openGame('slot')">
+      <img src="slot.jpg" alt="Slot Machine">
+      <div class="nm">Slot Machine</div><div class="sub">5x</div>
+    </div>
+    <div class="game" onclick="openGame('lucky')">
+      <img src="lucky.jpg" alt="Lucky Number">
+      <div class="nm">Lucky Number</div><div class="sub">5x</div>
+    </div>
+    <div class="game" onclick="openGame('crash')">
+      <img src="crash.jpg" alt="Fast Crash">
+      <div class="nm">Fast Crash</div><div class="sub">2x - 50x</div>
+    </div>
+  </div>
+
+  <div class="sec-title">🏆 Recent Big Wins</div>
+  <div class="rank"><div class="pos">#1</div><div class="nm">free****r</div><div class="win">Br 51.7k</div></div>
+  <div class="rank"><div class="pos">#2</div><div class="nm">defin****a</div><div class="win">Br 44.3k</div></div>
+  <div class="rank"><div class="pos">#3</div><div class="nm">fly****g</div><div class="win">Br 29.1k</div></div>
+</div>
+
+<!-- GAME VIEW -->
+<div id="gameview" class="tab">
+  <div id="gameContent"></div>
+</div>
+
+<!-- DEPOSIT -->
+<div id="deposit" class="tab">
+  <div class="sec-title">💵 Deposit</div>
+  <div class="card">
+    <div class="t">📱 Agent ይምረጡ</div>
+    <div class="s">በTeleBirr ገንዘብ ይላኩ → Agent ነጥብ ይጨምራል</div>
+    <div class="field">
+      <span class="lb">Agent</span>
+      <select class="select" id="depAgent">
+        <option value="@awetfsehaye1">@awetfsehaye1</option>
+        <option value="@awetfsehaye">@awetfsehaye</option>
+        <option value="@Enblabet">@Enblabet</option>
+      </select>
+    </div>
+    <div class="field">
+      <span class="lb">Amount (ETB)</span>
+      <input class="input" type="number" id="depAmt" placeholder="100">
+    </div>
+    <button class="btn" onclick="submitDeposit()">📤 Deposit ጥያቄ ላክ</button>
+  </div>
+</div>
+
+<!-- WITHDRAW -->
+<div id="withdraw" class="tab">
+  <div class="sec-title">💸 Withdraw</div>
+  <div class="card">
+    <div class="s">Balance: <b style="color:#fbbf24;"><span id="balWd">0</span></b></div>
+    <div class="field">
+      <span class="lb">Agent</span>
+      <select class="select" id="wdAgent">
+        <option value="@awetfsehaye1">@awetfsehaye1</option>
+        <option value="@awetfsehaye">@awetfsehaye</option>
+        <option value="@Enblabet">@Enblabet</option>
+      </select>
+    </div>
+    <div class="field">
+      <span class="lb">Amount (min 350)</span>
+      <input class="input" type="number" id="wdAmt" placeholder="350">
+    </div>
+    <div class="field">
+      <span class="lb">Telebirr Phone</span>
+      <input class="input" type="text" id="wdPhone" placeholder="+251...">
+    </div>
+    <button class="btn orange" onclick="submitWithdraw()">📤 Withdraw ጥያቄ ላክ</button>
+  </div>
+</div>
+
+<!-- INVITE -->
+<div id="invite" class="tab">
+  <div class="sec-title">🎁 Invite</div>
+  <div class="card">
+    <div class="t">Invite Friends</div>
+    <div class="s">+100 Birr per friend</div>
+    <div class="field">
+      <span class="lb">Referral Link</span>
+      <div style="background:#0f0f0f; border:1px dashed #10b98144; border-radius:14px; padding:14px; font-size:12px; color:#60a5fa; word-break:break-all;" id="refLink"></div>
+    </div>
+    <button class="btn" onclick="copyRef()">📋 Copy Link</button>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="tab">
+  <div class="sec-title">👤 Profile</div>
+  <div class="card">
+    <div class="t" id="profName">User</div>
+    <div class="s" id="profId">Bet ID: BT00000</div>
+  </div>
+  <div class="card">
+    <div class="s">Balance</div>
+    <div style="font-size:34px; font-weight:900; color:#fbbf24; margin-top:8px;" id="profBal">0 ETB</div>
+  </div>
+</div>
+
+</div>
+
+<div class="nav">
+  <div class="nv active" onclick="showTab('lobby', this)"><div class="i">🏠</div>Lobby</div>
+  <div class="nv" onclick="showTab('deposit', this)"><div class="i">💵</div>Deposit</div>
+  <div class="nv" onclick="showTab('withdraw', this)"><div class="i">💸</div>Withdraw</div>
+  <div class="nv" onclick="showTab('invite', this)"><div class="i">🎁</div>Invite</div>
+  <div class="nv" onclick="showTab('profile', this)"><div class="i">👤</div>Profile</div>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand(); tg.ready();
+
+const BET_ID = "BT" + String(tg.initDataUnsafe?.user?.id || Math.floor(Math.random()*90000+10000)).slice(-5);
+
+let user = {
+  id: tg.initDataUnsafe?.user?.id || 0,
+  name: tg.initDataUnsafe?.user?.first_name || "User",
+  betId: BET_ID,
+  balance: 0,
+  referrals: 0
+};
+
+function load() {
+  const s = localStorage.getItem("enbla_"+user.id);
+  if (s) {
+    const d = JSON.parse(s);
+    user.balance = d.balance || 0;
+    user.referrals = d.referrals || 0;
+  }
+}
+function save() {
+  localStorage.setItem("enbla_"+user.id, JSON.stringify({balance:user.balance, referrals:user.referrals}));
+}
+
+load();
+
+function updateUI() {
+  document.getElementById('balTop').textContent = user.balance;
+  document.getElementById('balWd').textContent = user.balance;
+  document.getElementById('profBal').textContent = user.balance + ' ETB';
+  document.getElementById('profName').textContent = user.name;
+  document.getElementById('profId').textContent = 'Bet ID: ' + user.betId;
+  document.getElementById('refLink').textContent = `https://t.me/ENBLABET_bot?start=${user.id}`;
+}
+
+function showTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nv').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (el) el.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  updateUI();
+}
+
+let activeGame = null;
+function openGame(g) {
+  activeGame = g;
+  showTab('gameview', null);
+  const c = document.getElementById('gameContent');
+  if (g === 'aviator') c.innerHTML = aviatorHTML();
+  else if (g === 'dice') c.innerHTML = diceHTML();
+  else if (g === 'coin') c.innerHTML = coinHTML();
+  else if (g === 'slot') c.innerHTML = slotHTML();
+  else if (g === 'lucky') c.innerHTML = luckyHTML();
+  else if (g === 'crash') c.innerHTML = crashHTML();
+}
+function backToLobby() {
+  if (activeGame === 'aviator' || activeGame === 'crash') { stopCrash(); }
+  showTab('lobby', document.querySelectorAll('.nv')[0]);
+}
+
+function aviatorHTML() {
+  return `
+  <div class="game-card">
+    <div class="gh"><div class="gname">✈️ Aviator</div><div class="gclose" onclick="backToLobby()">✕</div></div>
+    <div class="multiplier" id="aviMult">1.00x</div>
+    <div class="plane" id="aviPlane">✈️</div>
+    <div class="game-card info" style="margin:14px 0 0; padding:14px; border-radius:16px; background:#0f0f0f; border:1px solid #1f1f1f;">
+      <div class="lbl">BET</div>
+      <div class="actions">
+        <input type="number" id="aviBet" placeholder="10" min="10">
+        <button onclick="aviStart()">ተንሳፈፍ 🚀</button>
+      </div>
+    </div>
+    <div id="aviResult"></div>
+    <div id="aviCash" style="display:none; margin-top:14px;">
+      <button class="btn" onclick="aviCashOut()">💰 Cash Out</button>
+    </div>
+  </div>`;
+}
+let aviInterval = null, aviMult = 1, aviBet = 0, aviCrashed = false;
+function aviStart() {
+  const bet = parseFloat(document.getElementById('aviBet').value);
+  if (!bet || bet < 10) { tg.showAlert('❌ ቢያንስ 10 ነጥብ'); return; }
+  if (bet > user.balance) { tg.showAlert('❌ Balance በቂ አይደለም'); return; }
+  user.balance -= bet; save(); updateUI();
+  aviBet = bet; aviMult = 1; aviCrashed = false;
+  document.getElementById('aviResult').innerHTML = '';
+  document.getElementById('aviCash').style.display = 'block';
+  document.getElementById('aviPlane').classList.add('fly');
+  const crashAt = 1.1 + Math.random() * 5;
+  aviInterval = setInterval(() => {
+    if (aviCrashed) return;
+    aviMult += 0.05;
+    document.getElementById('aviMult').textContent = aviMult.toFixed(2) + 'x';
+    document.getElementById('aviMult').classList.add('playing');
+    if (aviMult >= crashAt) {
+      aviCrashed = true;
+      clearInterval(aviInterval);
+      document.getElementById('aviPlane').classList.remove('fly');
+      document.getElementById('aviCash').style.display = 'none';
+      document.getElementById('aviMult').classList.remove('playing');
+      document.getElementById('aviResult').innerHTML = `<div class="result lose">💥 ፈነዳ! ${aviMult.toFixed(2)}x — ውርርድ ጠፋ</div>`;
+    }
+  }, 200);
+}
+function aviCashOut() {
+  if (aviCrashed || aviMult < 1) return;
+  clearInterval(aviInterval);
+  document.getElementById('aviCash').style.display = 'none';
+  document.getElementById('aviPlane').classList.remove('fly');
+  document.getElementById('aviMult').classList.remove('playing');
+  const win = Math.floor(aviBet * aviMult);
+  user.balance += win; save(); updateUI();
+  document.getElementById('aviResult').innerHTML = `<div class="result win">✅ ተይዟል! ${aviMult.toFixed(2)}x → +${win} ነጥብ</div>`;
+}
+
+function diceHTML() {
+  return `
+  <div class="game-card">
+    <div class="gh"><div class="gname">🎲 Dice Roll</div><div class="gclose" onclick="backToLobby()">✕</div></div>
+    <div style="text-align:center; font-size:80px; margin:20px 0;" id="diceEmoji">🎲</div>
+    <div class="game-card info" style="margin:14px 0 0; padding:14px; border-radius:16px; background:#0f0f0f; border:1px solid #1f1f1f;">
+      <div class="lbl">የዳይስ ቁጥር ይምረጡ (1-6)</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px;" id="diceNums">
+        ${[1,2,3,4,5,6].map(n=>`<button class="btn" style="padding:12px; margin:0; font-size:16px;" onclick="dicePlay(${n})">${n}</button>`).join('')}
+      </div>
+      <div class="lbl" style="margin-top:16px;">ውርርድ</div>
+      <input type="number" id="diceBet" placeholder="10" min="10">
+    </div>
+    <div id="diceResult"></div>
+  </div>`;
+}
+function dicePlay(n) {
+  const bet = parseFloat(document.getElementById('diceBet').value);
+  if (!bet || bet < 10) { tg.showAlert('❌ ቢያንስ 10 ነጥብ'); return; }
+  if (bet > user.balance) { tg.showAlert('❌ Balance በቂ አይደለም'); return; }
+  user.balance -= bet; save(); updateUI();
+  const roll = Math.floor(Math.random() * 6) + 1;
+  const emoji = ['⚀','⚁','⚂','⚃','⚄','⚅'][roll-1];
+  document.getElementById('diceEmoji').textContent = emoji;
+  if (roll === n) {
+    const win = bet * 2;
+    user.balance += win; save(); updateUI();
+    document.getElementById('diceResult').innerHTML = `<div class="result win">🎉 ትክክል! ${roll} → +${win} ነጥብ</div>`;
+  } else {
+    document.getElementById('diceResult').innerHTML = `<div class="result lose">❌ ስህተት! ${roll} ነበር</div>`;
+  }
+}
+
+function coinHTML() {
+  return `
+  <div class="game-card">
+    <div class="gh"><div class="gname">🪙 Coin Flip</div><div class="gclose" onclick="backToLobby()">✕</div></div>
+    <div style="text-align:center; font-size:90px; margin:20px 0;" id="coinEmoji">🪙</div>
+    <div class="game-card info" style="margin:14px 0 0; padding:14px; border-radius:16px; background:#0f0f0f; border:1px solid #1f1f1f;">
+      <div class="lbl">ውርርድ</div>
+      <input type="number" id="coinBet" placeholder="10" min="10">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+        <button class="btn" onclick="coinPlay('H')">Heads</button>
+        <button class="btn" onclick="coinPlay('T')">Tails</button>
+      </div>
+    </div>
+    <div id="coinResult"></div>
+  </div>`;
+}
+function coinPlay(choice) {
+  const bet = parseFloat(document.getElementById('coinBet').value);
+  if (!bet || bet < 10) { tg.showAlert('❌ ቢያንስ 10 ነጥብ'); return; }
+  if (bet > user.balance) { tg.showAlert('❌ Balance በቂ አይደለም'); return; }
+  user.balance -= bet; save(); updateUI();
+  const result = Math.random() < 0.5 ? 'H' : 'T';
+  document.getElementById('coinEmoji').textContent = result === 'H' ? '👑' : '🦅';
+  if (result === choice) {
+    const win = bet * 2;
+    user.balance += win; save(); updateUI();
+    document.getElementById('coinResult').innerHTML = `<div class="result win">🎉 ትክክል! +${win} ነጥብ</div>`;
+  } else {
+    document.getElementById('coinResult').innerHTML = `<div class="result lose">❌ ስህተት!</div>`;
+  }
+}
+
+function slotHTML() {
+  return `
+  <div class="game-card">
+    <div class="gh"><div class="gname">🎰 Slot Machine</div><div class="gclose" onclick="backToLobby()">✕</div></div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:20px 0;" id="slotRow">
+      <div style="background:#0f0f0f; border:1px solid #2a2a2a; border-radius:16px; padding:20px; text-align:center; font-size:44px;" id="slot1">🍒</div>
+      <div style="background:#0f0f0f; border:1px solid #2a2a2a; border-radius:16px; padding:20px; text-align:center; font-size:44px;" id="slot2">🍋</div>
+      <div style="background:#0f0f0f; border:1px solid #2a2a2a; border-radius:16px; padding:20px; text-align:center; font-size:44px;" id="slot3">🍊</div>
+    </div>
+    <div class="game-card info" style="margin:14px 0 0; padding:14px; border-radius:16px; background:#0f0f0f; border:1px solid #1f1f1f;">
+      <div class="lbl">ውርርድ</div>
+      <input type="number" id="slotBet" placeholder="10" min="10">
+      <button class="btn" style="margin-top:12px;" onclick="slotPlay()">🎰 ሽከርክር</button>
+    </div>
+    <div id="slotResult"></div>
+  </div>`;
+}
+const slotIcons = ['🍒','🍋','🍊','🍇','💎','7️⃣'];
+function slotPlay() {
+  const bet = parseFloat(document.getElementById('slotBet').value);
+  if (!bet || bet < 10) { tg.showAlert('❌ ቢያንስ 10 ነጥብ'); return; }
+  if (bet > user.balance) { tg.showAlert('❌ Balance በቂ አይደለም'); return; }
+  user.balance -= bet; save(); updateUI();
+  const r = [0,0,0].map(()=>slotIcons[Math.floor(Math.random()*slotIcons.length)]);
+  document.getElementById('slot1').textContent = r[0];
+  document.getElementById('slot2').textContent = r[1];
+  document.getElementById('slot3').textContent = r[2];
+  if (r[0] === r[1] && r[1] === r[2]) {
+    const win = bet * 5;
+    user.balance += win; save(); updateUI();
+    document.getElementById('slotResult').innerHTML = `<div class="result win">🎉 3 ተመሳሳይ! +${win} ነጥብ</div>`;
+  } else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) {
+    const win = bet * 2;
+    user.balance += win; save(); updateUI();
+    document.getElementById('slotResult').innerHTML = `<div class="result win">✅ 2 ተመሳሳይ! +${win} ነጥብ</div>`;
+  } else {
+    document.getElementById('slotResult').innerHTML = `<div class="result lose">❌ አልተመሳሰለም</div>`;
+  }
+}
+
+function luckyHTML() {
+  return `
+  <div class="game-card">
+    <div class="gh"><div class="gname">🎯 Lucky Number</div><div class="gclose" onclick="backToLobby()">✕</div></div>
+    <div class="game-card info" style="margin:14px 0 0; padding:14px; border-radius:16px; background:#0f0f0f; border:1px solid #1f1f1f;">
+      <div class="lbl">ቁጥር ይምረጡ (1-100)</div>
+      <input type="number" id="luckyNum" placeholder="1-100" min="1" max="100">
+      <div class="lbl" style="margin-top:14px;">ውርርድ</div>
+      <input type="number" id="luckyBet" placeholder="10" min="10">
+      <button class="btn" style="margin-top:12px;" onclick="luckyPlay()">🎯 ተጫወት</button>
+    </div>
+    <div id="luckyResult"></div>
+  </div>`;
+}
+function luckyPlay() {
+  const num = parseInt(document.getElementById('luckyNum').value);
+  const bet = parseFloat(document.getElementById('luckyBet').value);
+  if (!num || num < 1 || num > 100) { tg.showAlert('❌ 1-100 ቁጥር'); return; }
+  if (!bet || bet < 10) { tg.showAlert('❌ ቢያንስ 10 ነጥብ'); return; }
+  if (bet > user.balance) { tg.showAlert('❌ Balance በቂ አይደለም'); return; }
+  user.balance -= bet; save(); updateUI();
+  const draw = Math.floor(Math.random() * 100) + 1;
+  if (draw === num) {
+    const win = bet * 5;
+    user.balance += win; save(); updateUI();
+    document.getElementById('luckyResult').innerHTML = `<div class="result win">🎉 ትክክል! ${draw} → +${win} ነጥብ</div>`;
+  } else {
+    document.getElementById('luckyResult').innerHTML = `<div class="result lose">❌ ${draw} ነበር</div>`;
+  }
+}
+
+function crashHTML() {
+  return `
+  <div class="game-card">
+    <div class="gh"><div class="gname">⚡ Fast Crash</div><div class="gclose" onclick="backToLobby()">✕</div></div>
+    <div class="multiplier" id="crashMult">1.00x</div>
+    <div class="plane" id="crashPlane">⚡</div>
+    <div class="game-card info" style="margin:14px 0 0; padding:14px; border-radius:16px; background:#0f0f0f; border:1px solid #1f1f1f;">
+      <div class="lbl">BET</div>
+      <div class="actions">
+        <input type="number" id="crashBet" placeholder="10" min="10">
+        <button onclick="crashStart()">⚡ ጀምር</button>
+      </div>
+    </div>
+    <div id="crashResult"></div>
+    <div id="crashCash" style="display:none; margin-top:14px;">
+      <button class="btn orange" onclick="crashCashOut()">💰 Cash Out</button>
+    </div>
+  </div>`;
+}
+let crashInterval = null, crashMult = 1, crashBet = 0, crashCrashed = false;
+function crashStart() {
+  const bet = parseFloat(document.getElementById('crashBet').value);
+  if (!bet || bet < 10) { tg.showAlert('❌ ቢያንስ 10 ነጥብ'); return; }
+  if (bet > user.balance) { tg.showAlert('❌ Balance በቂ አይደለም'); return; }
+  user.balance -= bet; save(); updateUI();
+  crashBet = bet; crashMult = 1; crashCrashed = false;
+  document.getElementById('crashResult').innerHTML = '';
+  document.getElementById('crashCash').style.display = 'block';
+  document.getElementById('crashPlane').classList.add('fly');
+  const crashAt = 1.1 + Math.random() * 3;
+  crashInterval = setInterval(() => {
+    if (crashCrashed) return;
+    crashMult += 0.1;
+    document.getElementById('crashMult').textContent = crashMult.toFixed(2) + 'x';
+    document.getElementById('crashMult').classList.add('playing');
+    if (crashMult >= crashAt) {
+      crashCrashed = true;
+      clearInterval(crashInterval);
+      document.getElementById('crashPlane').classList.remove('fly');
+      document.getElementById('crashCash').style.display = 'none';
+      document.getElementById('crashMult').classList.remove('playing');
+      document.getElementById('crashResult').innerHTML = `<div class="result lose">💥 ፈነዳ! ${crashMult.toFixed(2)}x</div>`;
+    }
+  }, 100);
+}
+function crashCashOut() {
+  if (crashCrashed || crashMult < 1) return;
+  clearInterval(crashInterval);
+  document.getElementById('crashCash').style.display = 'none';
+  document.getElementById('crashPlane').classList.remove('fly');
+  document.getElementById('crashMult').classList.remove('playing');
+  const win = Math.floor(crashBet * crashMult);
+  user.balance += win; save(); updateUI();
+  document.getElementById('crashResult').innerHTML = `<div class="result win">✅ ተይዟል! ${crashMult.toFixed(2)}x → +${win} ነጥብ</div>`;
+}
+function stopCrash() {
+  if (aviInterval) clearInterval(aviInterval);
+  if (crashInterval) clearInterval(crashInterval);
+}
+
+function submitDeposit() {
+  const agent = document.getElementById('depAgent').value;
+  const amt = parseFloat(document.getElementById('depAmt').value);
+  if (!amt || amt < 10) { tg.showAlert('❌ ቢያንስ 10 ብር'); return; }
+  tg.showAlert(`✅ ጥያቄ ተልኳል!\n\n👤 Agent: ${agent}\n💰 ${amt} ብር\n\nAgent ሲያረጋግጥ ነጥብ ይጨመራል።`);
+  tg.openTelegramLink(`https://t.me/${agent.replace('@','')}`);
+}
+
+function submitWithdraw() {
+  const agent = document.getElementById('wdAgent').value;
+  const amt = parseFloat(document.getElementById('wdAmt').value);
+  const phone = document.getElementById('wdPhone').value;
+  if (!amt || amt < 350) { tg.showAlert('❌ ቢያንስ 350 ነጥብ'); return; }
+  if (amt > user.balance) { tg.showAlert('❌ Balance በቂ አይደለም'); return; }
+  if (!phone) { tg.showAlert('❌ ስልክ ቁጥር ሙላ'); return; }
+  user.balance -= amt; save(); updateUI();
+  tg.showAlert(`✅ Withdraw ጥያቄ ተልኳል!\n\n👤 Agent: ${agent}\n💰 ${amt} ነጥብ\n📱 ${phone}`);
+  tg.openTelegramLink(`https://t.me/${agent.replace('@','')}`);
+}
+
+function copyRef() {
+  const link = `https://t.me/ENBLABET_bot?start=${user.id}`;
+  navigator.clipboard.writeText(link);
+  tg.showAlert('✅ ሊንኩ ተቀድቷል!');
+}
+
+updateUI();
+</script>
+</body>
+</html>
