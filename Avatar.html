@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>✈️ Aviator - ENBLA BET</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+  body { background:#050814; color:#fff; overflow-x:hidden; min-height:100vh; }
+  body::before { content:''; position:fixed; top:-120px; left:-120px; width:450px; height:450px; background:radial-gradient(circle,#fbbf2460,transparent 70%); filter:blur(90px); pointer-events:none; z-index:0; animation:float 8s ease-in-out infinite; }
+  body::after { content:''; position:fixed; bottom:-120px; right:-120px; width:450px; height:450px; background:radial-gradient(circle,#10b98160,transparent 70%); filter:blur(90px); pointer-events:none; z-index:0; animation:float 10s ease-in-out infinite reverse; }
+  @keyframes float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(25px,-25px)} }
+  .container { position:relative; z-index:1; padding:14px; }
+
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .back-btn { width:44px; height:44px; border-radius:16px; background:linear-gradient(145deg,#1a1a3e,#0a0a1e); border:1px solid #2a2a5e; display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.15); transition:transform .15s; }
+  .back-btn:active { transform:scale(.92); }
+  .title { font-size:18px; font-weight:900; background:linear-gradient(135deg,#fde68a,#fbbf24,#f59e0b); -webkit-background-clip:text; -webkit-text-fill-color:transparent; display:flex; align-items:center; gap:8px; filter:drop-shadow(0 0 20px #fbbf2480); }
+  .title img { width:30px; height:30px; border-radius:10px; object-fit:cover; border:2px solid #fbbf24; box-shadow:0 0 16px #fbbf2480; }
+  .bal-pill { background:linear-gradient(145deg,#0f2a1a,#051a0f); border:1px solid #10b98166; padding:10px 16px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 8px 20px rgba(16,185,129,.35), inset 0 1px 0 rgba(255,255,255,.15); }
+  .bal-pill .b { color:#fbbf24; font-weight:900; font-size:16px; text-shadow:0 0 12px #fbbf2480; }
+
+  .sky-box { position:relative; height:320px; border-radius:30px; overflow:hidden; background:linear-gradient(180deg,#0a0e2e 0%,#161a4e 35%,#0f0f2e 100%); border:1px solid #2a2a6e; box-shadow:0 24px 70px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 8px rgba(251,191,36,.08); }
+  .sky-box::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(251,191,36,.6),transparent); z-index:1; }
+  .stars { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .stars span { position:absolute; width:2px; height:2px; background:#fff; border-radius:50%; animation:twinkle 2s infinite; box-shadow:0 0 6px #fff; }
+  @keyframes twinkle { 0%,100%{opacity:.2; transform:scale(1)} 50%{opacity:1; transform:scale(1.4)} }
+  .graph-svg { position:absolute; inset:0; width:100%; height:100%; z-index:2; }
+  .plane-icon { position:absolute; z-index:5; transition:left .12s linear, bottom .12s linear; filter:drop-shadow(0 0 20px #fbbf24); }
+  .plane-icon img { width:72px; height:72px; border-radius:18px; object-fit:cover; border:3px solid #fbbf24; box-shadow:0 0 30px #fbbf24, 0 10px 30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.3); background:#000; }
+  .plane-icon.fly img { animation:planeWobble .6s infinite alternate; }
+  @keyframes planeWobble { 0%{transform:rotate(-6deg) scale(1)} 100%{transform:rotate(6deg) scale(1.05)} }
+  .mult-big { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:72px; font-weight:900; color:#fff; text-shadow:0 0 30px #fbbf24, 0 0 60px #fbbf24, 0 0 100px #fbbf24; z-index:10; display:none; letter-spacing:-2px; }
+  .mult-big.show { display:block; animation:pulse 0.6s infinite; }
+  @keyframes pulse { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.06)} }
+  .mult-big.crashed { color:#ef4444; text-shadow:0 0 30px #ef4444, 0 0 60px #ef4444, 0 0 100px #ef4444; }
+
+  .history { display:flex; gap:8px; overflow-x:auto; padding:14px 0; scrollbar-width:none; }
+  .history::-webkit-scrollbar { display:none; }
+  .hist-item { padding:7px 14px; border-radius:14px; font-size:13px; font-weight:900; white-space:nowrap; box-shadow:0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.15); }
+  .hist-low { background:linear-gradient(145deg,#2a0f0f,#1a0505); color:#ef4444; border:1px solid #ef444466; }
+  .hist-mid { background:linear-gradient(145deg,#0f2a1a,#051a0f); color:#10b981; border:1px solid #10b98166; }
+  .hist-high { background:linear-gradient(145deg,#2a1a0f,#1a0f05); color:#fbbf24; border:1px solid #fbbf2466; text-shadow:0 0 10px #fbbf2480; }
+
+  .bet-slot { margin-top:16px; padding:18px; border-radius:24px; background:linear-gradient(145deg,#16162e,#0a0a1a); border:1px solid #2a2a5e; box-shadow:0 20px 50px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.1); position:relative; overflow:hidden; }
+  .bet-slot::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(251,191,36,.4),transparent); }
+  .bet-row { display:flex; gap:12px; align-items:center; }
+  .bet-controls { flex:1; display:flex; align-items:center; gap:6px; background:linear-gradient(145deg,#08081e,#04040f); padding:10px; border-radius:16px; border:1px solid #2a2a5e; box-shadow:inset 0 4px 10px rgba(0,0,0,.9); }
+  .bet-controls button { background:linear-gradient(145deg,#2a2a5e,#1a1a3e); border:none; color:#fbbf24; width:38px; height:38px; border-radius:12px; font-size:20px; font-weight:900; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.15); transition:transform .12s; }
+  .bet-controls button:active { transform:scale(.9); }
+  .bet-controls input { flex:1; background:transparent; border:none; color:#fff; font-size:17px; font-weight:900; text-align:center; outline:none; }
+  .bet-btn { flex:1; background:linear-gradient(145deg,#10b981,#059669); border:none; color:#000; padding:18px; border-radius:16px; font-weight:900; font-size:16px; cursor:pointer; box-shadow:0 10px 30px rgba(16,185,129,.5), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.2); transition:transform .15s; }
+  .bet-btn:active { transform:translateY(2px) scale(.98); }
+  .bet-btn.cash { background:linear-gradient(145deg,#fbbf24,#f59e0b); box-shadow:0 10px 30px rgba(251,191,36,.5), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.2); }
+  .bet-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+  .quick-bets { display:flex; gap:8px; margin-top:12px; }
+  .quick-bets button { flex:1; background:linear-gradient(145deg,#1a1a3e,#0f0f1e); border:1px solid #2a2a5e; color:#888; padding:10px; border-radius:12px; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); transition:all .2s; }
+  .quick-bets button:active { background:linear-gradient(145deg,#10b981,#059669); color:#000; border-color:#10b981; transform:scale(.95); }
+
+  .tabs { display:flex; gap:8px; margin-top:16px; }
+  .tab-btn { flex:1; background:linear-gradient(145deg,#1a1a3e,#0f0f1e); border:1px solid #2a2a5e; color:#666; padding:12px; border-radius:14px; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.5); transition:all .2s; }
+  .tab-btn.active { background:linear-gradient(145deg,#10b981,#059669); color:#000; border-color:#10b981; box-shadow:0 8px 20px rgba(16,185,129,.5); }
+
+  .bets-list { margin-top:16px; max-height:300px; overflow-y:auto; }
+  .bet-item { display:flex; justify-content:space-between; align-items:center; padding:14px; background:linear-gradient(145deg,#16162e,#0a0a1a); border-radius:16px; margin-bottom:10px; border:1px solid #2a2a5e; box-shadow:0 8px 20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); }
+  .bet-item .u { color:#888; font-size:12px; font-weight:700; }
+  .bet-item .a { color:#fbbf24; font-weight:900; font-size:15px; text-shadow:0 0 10px #fbbf2480; }
+
+  .result { margin-top:16px; padding:18px; border-radius:18px; text-align:center; font-weight:900; font-size:15px; display:none; box-shadow:0 10px 30px rgba(0,0,0,.6); }
+  .result.win { display:block; background:linear-gradient(145deg,#0f2a1a,#051a0f); color:#10b981; border:1px solid #10b981; text-shadow:0 0 14px #10b98180; }
+  .result.lose { display:block; background:linear-gradient(145deg,#2a0f0f,#1a0505); color:#ef4444; border:1px solid #ef4444; text-shadow:0 0 14px #ef444480; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="topbar">
+  <div class="back-btn" onclick="goBack()">←</div>
+  <div class="title"><img src="aviator.jpg" alt="Aviator"> Aviator</div>
+  <div class="bal-pill"><span>💰</span><span class="b" id="balTop">0</span></div>
+</div>
+
+<div class="sky-box">
+  <div class="stars" id="stars"></div>
+  <svg class="graph-svg" id="graphSvg" viewBox="0 0 400 320" preserveAspectRatio="none">
+    <line x1="0" y1="300" x2="400" y2="300" stroke="#2a2a6e" stroke-width="1" stroke-dasharray="4,4"/>
+  </svg>
+  <div class="plane-icon" id="planeIcon" style="left:14px; bottom:14px;"><img src="aviator.jpg" alt="plane"></div>
+  <div class="mult-big" id="multBig">1.00x</div>
+</div>
+
+<div class="history" id="history"></div>
+
+<div class="bet-slot">
+  <div class="bet-row">
+    <div class="bet-controls">
+      <button onclick="adjBet(1,-5)">−</button>
+      <input type="number" id="bet1" value="10" min="10">
+      <button onclick="adjBet(1,5)">+</button>
+    </div>
+    <button class="bet-btn" id="betBtn1" onclick="startBet1()">Bet 10</button>
+  </div>
+  <div class="quick-bets">
+    <button onclick="setBet(1,4)">4</button>
+    <button onclick="setBet(1,10)">10</button>
+    <button onclick="setBet(1,40)">40</button>
+    <button onclick="setBet(1,100)">100</button>
+  </div>
+</div>
+
+<div class="bet-slot">
+  <div class="bet-row">
+    <div class="bet-controls">
+      <button onclick="adjBet(2,-5)">−</button>
+      <input type="number" id="bet2" value="10" min="10">
+      <button onclick="adjBet(2,5)">+</button>
+    </div>
+    <button class="bet-btn" id="betBtn2" onclick="startBet2()">Bet 10</button>
+  </div>
+  <div class="quick-bets">
+    <button onclick="setBet(2,4)">4</button>
+    <button onclick="setBet(2,10)">10</button>
+    <button onclick="setBet(2,40)">40</button>
+    <button onclick="setBet(2,100)">100</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('all', this)">All Bets</button>
+  <button class="tab-btn" onclick="switchTab('prev', this)">Previous</button>
+  <button class="tab-btn" onclick="switchTab('top', this)">Top</button>
+</div>
+
+<div class="bets-list" id="betsList"></div>
+
+<div class="result" id="resultMsg"></div>
+
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand(); tg.ready();
+
+let user = { id: tg.initDataUnsafe?.user?.id || 0, balance: 100 };
+const KEY = "enbla_" + user.id;
+function load() { const s = localStorage.getItem(KEY); if (s) user.balance = JSON.parse(s).balance || 100; }
+function save() { localStorage.setItem(KEY, JSON.stringify({balance:user.balance})); }
+load();
+
+(function initStars(){
+  const s = document.getElementById('stars');
+  for (let i = 0; i < 50; i++) {
+    const sp = document.createElement('span');
+    sp.style.left = Math.random()*100 + '%';
+    sp.style.top = Math.random()*100 + '%';
+    sp.style.animationDelay = Math.random()*2 + 's';
+    s.appendChild(sp);
+  }
+})();
+
+let state = {
+  status: 'waiting', mult: 1.00, crashAt: 2.0,
+  bet1: null, bet2: null, interval: null, roundTimeout: null,
+  history: [1.42, 2.15, 1.05, 5.20, 1.88, 3.10, 1.33, 4.75]
+};
+
+function updateUI() {
+  document.getElementById('balTop').textContent = user.balance.toFixed(2);
+  document.getElementById('betBtn1').textContent = state.bet1 ? `Cash Out ${(state.bet1.amount*state.mult).toFixed(2)}` : `Bet ${document.getElementById('bet1').value}`;
+  document.getElementById('betBtn2').textContent = state.bet2 ? `Cash Out ${(state.bet2.amount*state.mult).toFixed(2)}` : `Bet ${document.getElementById('bet2').value}`;
+  document.getElementById('betBtn1').className = 'bet-btn' + (state.bet1 ? ' cash' : '');
+  document.getElementById('betBtn2').className = 'bet-btn' + (state.bet2 ? ' cash' : '');
+  document.getElementById('betBtn1').disabled = state.status === 'crashed';
+  document.getElementById('betBtn2').disabled = state.status === 'crashed';
+}
+
+function adjBet(slot, d) { const el = document.getElementById('bet'+slot); el.value = Math.max(10, (parseFloat(el.value)||10)+d); updateUI(); }
+function setBet(slot, v) { document.getElementById('bet'+slot).value = v; updateUI(); }
+function startBet1() { state.bet1 ? cashOut(1) : placeBet(1); }
+function startBet2() { state.bet2 ? cashOut(2) : placeBet(2); }
+
+function placeBet(slot) {
+  if (state.status !== 'waiting') { tg.showAlert('⏳ ቆይተው'); return; }
+  const amt = parseFloat(document.getElementById('bet'+slot).value);
+  if (!amt || amt < 10) { tg.showAlert('❌ ቢያንስ 10'); return; }
+  if (amt > user.balance) { tg.showAlert('❌ Balance በቂ አይደለም'); return; }
+  user.balance -= amt; save();
+  if (slot === 1) state.bet1 = { amount: amt }; else state.bet2 = { amount: amt };
+  updateUI();
+}
+
+function cashOut(slot) {
+  if (state.status !== 'flying') return;
+  const b = slot === 1 ? state.bet1 : state.bet2;
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>✈️ Aviator - ENBLA BET</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+  body { background:#050814; color:#fff; overflow-x:hidden; min-height:100vh; }
+  body::before { content:''; position:fixed; top:-120px; left:-120px; width:450px; height:450px; background:radial-gradient(circle,#fbbf2460,transparent 70%); filter:blur(90px); pointer-events:none; z-index:0; animation:float 8s ease-in-out infinite; }
+  body::after { content:''; position:fixed; bottom:-120px; right:-120px; width:450px; height:450px; background:radial-gradient(circle,#10b98160,transparent 70%); filter:blur(90px); pointer-events:none; z-index:0; animation:float 10s ease-in-out infinite reverse; }
+  @keyframes float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(25px,-25px)} }
+  .container { position:relative; z-index:1; padding:14px; }
+
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .back-btn { width:44px; height:44px; border-radius:16px; background:linear-gradient(145deg,#1a1a3e,#0a0a1e); border:1px solid #2a2a5e; display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.15); transition:transform .15s; }
+  .back-btn:active { transform:scale(.92); }
+  .title { font-size:18px; font-weight:900; background:linear-gradient(135deg,#fde68a,#fbbf24,#f59e0b); -webkit-background-clip:text; -webkit-text-fill-color:transparent; display:flex; align-items:center; gap:8px; filter:drop-shadow(0 0 20px #fbbf2480); }
+  .title img { width:30px; height:30px; border-radius:10px; object-fit:cover; border:2px solid #fbbf24; box-shadow:0 0 16px #fbbf2480; }
+  .bal-pill { background:linear-gradient(145deg,#0f2a1a,#051a0f); border:1px solid #10b98166; padding:10px 16px; border-radius:16px; display:flex; align-items:center; gap:8px; box-shadow:0 8px 20px rgba(16,185,129,.35), inset 0 1px 0 rgba(255,255,255,.15); }
+  .bal-pill .b { color:#fbbf24; font-weight:900; font-size:16px; text-shadow:0 0 12px #fbbf2480; }
+
+  .sky-box { position:relative; height:320px; border-radius:30px; overflow:hidden; background:linear-gradient(180deg,#0a0e2e 0%,#161a4e 35%,#0f0f2e 100%); border:1px solid #2a2a6e; box-shadow:0 24px 70px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 8px rgba(251,191,36,.08); }
+  .sky-box::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(251,191,36,.6),transparent); z-index:1; }
+  .stars { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .stars span { position:absolute; width:2px; height:2px; background:#fff; border-radius:50%; animation:twinkle 2s infinite; box-shadow:0 0 6px #fff; }
+  @keyframes twinkle { 0%,100%{opacity:.2; transform:scale(1)} 50%{opacity:1; transform:scale(1.4)} }
+  .graph-svg { position:absolute; inset:0; width:100%; height:100%; z-index:2; }
+  .plane-icon { position:absolute; z-index:5; transition:left .12s linear, bottom .12s linear; filter:drop-shadow(0 0 20px #fbbf24); }
+  .plane-icon img { width:72px; height:72px; border-radius:18px; object-fit:cover; border:3px solid #fbbf24; box-shadow:0 0 30px #fbbf24, 0 10px 30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.3); background:#000; }
+  .plane-icon.fly img { animation:planeWobble .6s infinite alternate; }
+  @keyframes planeWobble { 0%{transform:rotate(-6deg) scale(1)} 100%{transform:rotate(6deg) scale(1.05)} }
+  .mult-big { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:72px; font-weight:900; color:#fff; text-shadow:0 0 30px #fbbf24, 0 0 60px #fbbf24, 0 0 100px #fbbf24; z-index:10; display:none; letter-spacing:-2px; }
+  .mult-big.show { display:block; animation:pulse 0.6s infinite; }
+  @keyframes pulse { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.06)} }
+  .mult-big.crashed { color:#ef4444; text-shadow:0 0 30px #ef4444, 0 0 60px #ef4444, 0 0 100px #ef4444; }
+
+  .history { display:flex; gap:8px; overflow-x:auto; padding:14px 0; scrollbar-width:none; }
+  .history::-webkit-scrollbar { display:none; }
+  .hist-item { padding:7px 14px; border-radius:14px; font-size:13px; font-weight:900; white-space:nowrap; box-shadow:0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.15); }
+  .hist-low { background:linear-gradient(145deg,#2a0f0f,#1a0505); color:#ef4444; border:1px solid #ef444466; }
+  .hist-mid { background:linear-gradient(145deg,#0f2a1a,#051a0f); color:#10b981; border:1px solid #10b98166; }
+  .hist-high { background:linear-gradient(145deg,#2a1a0f,#1a0f05); color:#fbbf24; border:1px solid #fbbf2466; text-shadow:0 0 10px #fbbf2480; }
+
+  .bet-slot { margin-top:16px; padding:18px; border-radius:24px; background:linear-gradient(145deg,#16162e,#0a0a1a); border:1px solid #2a2a5e; box-shadow:0 20px 50px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.1); position:relative; overflow:hidden; }
+  .bet-slot::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(251,191,36,.4),transparent); }
+  .bet-row { display:flex; gap:12px; align-items:center; }
+  .bet-controls { flex:1; display:flex; align-items:center; gap:6px; background:linear-gradient(145deg,#08081e,#04040f); padding:10px; border-radius:16px; border:1px solid #2a2a5e; box-shadow:inset 0 4px 10px rgba(0,0,0,.9); }
+  .bet-controls button { background:linear-gradient(145deg,#2a2a5e,#1a1a3e); border:none; color:#fbbf24; width:38px; height:38px; border-radius:12px; font-size:20px; font-weight:900; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.15); transition:transform .12s; }
+  .bet-controls button:active { transform:scale(.9); }
+  .bet-controls input { flex:1; background:transparent; border:none; color:#fff; font-size:17px; font-weight:900; text-align:center; outline:none; }
+  .bet-btn { flex:1; background:linear-gradient(145deg,#10b981,#059669); border:none; color:#000; padding:18px; border-radius:16px; font-weight:900; font-size:16px; cursor:pointer; box-shadow:0 10px 30px rgba(16,185,129,.5), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.2); transition:transform .15s; }
+  .bet-btn:active { transform:translateY(2px) scale(.98); }
+  .bet-btn.cash { background:linear-gradient(145deg,#fbbf24,#f59e0b); box-shadow:0 10px 30px rgba(251,191,36,.5), inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.2); }
+  .bet-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+  .quick-bets { display:flex; gap:8px; margin-top:12px; }
+  .quick-bets button { flex:1; background:linear-gradient(145deg,#1a1a3e,#0f0f1e); border:1px solid #2a2a5e; color:#888; padding:10px; border-radius:12px; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); transition:all .2s; }
+  .quick-bets button:active { background:linear-gradient(145deg,#10b981,#059669); color:#000; border-color:#10b981; transform:scale(.95); }
+
+  .tabs { display:flex; gap:8px; margin-top:16px; }
+  .tab-btn { flex:1; background:linear-gradient(145deg,#1a1a3e,#0f0f1e); border:1px solid #2a2a5e; color:#666; padding:12px; border-radius:14px; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.5); transition:all .2s; }
+  .tab-btn.active { background:linear-gradient(145deg,#10b981,#059669); color:#000; border-color:#10b981; box-shadow:0 8px 20px rgba(16,185,129,.5); }
+
+  .bets-list { margin-top:16px; max-height:300px; overflow-y:auto; }
+  .bet-item { display:flex; justify-content:space-between; align-items:center; padding:14px; background:linear-gradient(145deg,#16162e,#0a0a1a); border-radius:16px; margin-bottom:10px; border:1px solid #2a2a5e; box-shadow:0 8px 20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); }
+  .bet-item .u { color:#888; font-size:12px; font-weight:700; }
+  .bet-item .a { color:#fbbf24; font-weight:900; font-size:15px; text-shadow:0 0 10px #fbbf2480; }
+
+  .result { margin-top:16px; padding:18px; border-radius:18px; text-align:center; font-weight:900; font-size:15px; display:none; box-shadow:0 10px 30px rgba(0,0,0,.6); }
+  .result.win { display:block; background:linear-gradient(145deg,#0f2a1a,#051a0f); color:#10b981; border:1px solid #10b981; text-shadow:0 0 14px #10b98180; }
+  .result.lose { display:block; background:linear-gradient(145deg,#2a0f0f,#1a0505); color:#ef4444; border:1px solid #ef4444; text-shadow:0 0 14px #ef444480; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="topbar">
+  <div class="back-btn" onclick="goBack()">←</div>
+  <div class="title"><img src="aviator.jpg" alt="Aviator"> Aviator</div>
+  <div class="bal-pill"><span>💰</span><span class="b" id="balTop">0</span></div>
+</div>
+
+<div class="sky-box">
+  <div class="stars" id="stars"></div>
+  <svg class="graph-svg" id="graphSvg" viewBox="0 0 400 320" preserveAspectRatio="none">
+    <line x1="0" y1="300" x2="400" y2="300" stroke="#2a2a6e" stroke-width="1" stroke-dasharray="4,4"/>
+  </svg>
+  <div class="plane-icon" id="planeIcon" style="left:14px; bottom:14px;"><img src="aviator.jpg" alt="plane"></div>
+  <div class="mult-big" id="multBig">1.00x</div>
+</div>
+
+<div class="history" id="history"></div>
+
+<div class="bet-slot">
+  <div class="bet-row">
+    <div class="bet-controls">
+      <button onclick="adjBet(1,-5)">−</button>
+      <input type="number" id="bet1" value="10" min="10">
+      <button onclick="adjBet(1,5)">+</button>
+    </div>
+    <button class="bet-btn" id="betBtn1" onclick="startBet1()">Bet 10</button>
+  </div>
+  <div class="quick-bets">
+    <button onclick="setBet(1,4)">4</button>
+    <button onclick="setBet(1,10)">10</button>
+    <button onclick="setBet(1,40)">40</button>
+    <button onclick="setBet(1,100)">100</button>
+  </div>
+</div>
+
+<div class="bet-slot">
+  <div class="bet-row">
+    <div class="bet-controls">
+      <button onclick="adjBet(2,-5)">−</button>
+      <input type="number" id="bet2" value="10" min="10">
+      <button onclick="adjBet(2,5)">+</button>
+    </div>
+    <button class="bet-btn" id="betBtn2" onclick="startBet2()">Bet 10</button>
+  </div>
+  <div class="quick-bets">
+    <button onclick="setBet(2,4)">4</button>
+    <button onclick="setBet(2,10)">10</button>
+    <button onclick="setBet(2,40)">40</button>
+    <button onclick="setBet(2,100)">100</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('all', this)">All Bets</button>
+  <button class="tab-btn" onclick="switchTab('prev', this)">Previous</button>
+  <button class="tab-btn" onclick="switchTab('top', this)">Top</button>
+</div>
+
+<div class="bets-list" id="betsList"></div>
+
+<div class="result" id="resultMsg"></div>
+
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand(); tg.ready();
+
+let user = { id: tg.initDataUnsafe?.user?.id || 0, balance: 100 };
+const KEY = "enbla_" + user.id;
+function load() { const s = localStorage.getItem(KEY); if (s) user.balance = JSON.parse(s).balance || 100; }
+function save() { localStorage.setItem(KEY, JSON.stringify({balance:user.balance})); }
+load();
+
+(function initStars(){
+  const s = document.getElementById('stars');
+  for (let i = 0; i < 50; i++) {
+    const sp = document.createElement('span');
+    sp.style.left = Math.random()*100 + '%';
+    sp.style.top = Math.random()*100 + '%';
+    sp.style.animationDelay = Math.random()*2 + 's';
+    s.appendChild(sp);
+  }
+})();
+
+let state = {
+  status: 'waiting', mult: 1.00, crashAt: 2.0,
+  bet1: null, bet2: null, interval: null, roundTimeout: null,
+  history: [1.42, 2.15, 1.05, 5.20, 1.88, 3.10, 1.33, 4.75]
+};
+
+function updateUI() {
+  document.getElementById('balTop').textContent = user.balance.toFixed(2);
+  document.getElementById('betBtn1').textContent = state.bet1 ? `Cash Out ${(state.bet1.amount*state.mult).toFixed(2)}` : `Bet ${document.getElementById('bet1').value}`;
+  document.getElementById('betBtn2').textContent = state.bet2 ? `Cash Out ${(state.bet2.amount*state.mult).toFixed(2)}` : `Bet ${document.getElementById('bet2').value}`;
+  document.getElementById('betBtn1').className = 'bet-btn' + (state.bet1 ? ' cash' : '');
+  document.getElementById('betBtn2').className = 'bet-btn' + (state.bet2 ? ' cash' : '');
+  document.getElementById('betBtn1').disabled = state.status === 'crashed';
+  document.getElementById('betBtn2').disabled = state.status === 'crashed';
+}
+
+function adjBet(slot, d) { const el = document.getElementById('bet'+slot); el.value = Math.max(10, (parseFloat(el.value)||10)+d); updateUI(); }
+function setBet(slot, v) { document.getElementById('bet'+slot).value = v; updateUI(); }
+function startBet1() { state.bet1 ? cashOut(1) : placeBet(1); }
+function startBet2() { state.bet2 ? cashOut(2) : placeBet(2); }
+
+function placeBet(slot) {
+  if (state.status !== 'waiting') { tg.showAlert('⏳ ቆይተው'); return; }
+  const amt = parseFloat(document.getElementById('bet'+slot).value);
+  if (!amt || amt < 10) { tg.showAlert('❌ ቢያንስ 10'); return; }
+  if (amt > user.balance) { tg.showAlert('❌ Balance በቂ አይደለም'); return; }
+  user.balance -= amt; save();
+  if (slot === 1) state.bet1 = { amount: amt }; else state.bet2 = { amount: amt };
+  updateUI();
+}
+
+function cashOut(slot) {
+  if (state.status !== 'flying') return;
+  const b = slot === 1 ? state.bet1 : state.bet2;
+  if (!b) return;
+  const win = b.amount * state.mult;
+  user.balance += win; save();
+  if (slot === 1) state.bet1 = null; else state.bet2 = null;
+  updateUI();
+  showMsg(`✅ Cash Out ${state.mult.toFixed(2)}x → +${win.toFixed(2)}`, true);
+}
+
+function startRound() {
+  state.status = 'flying';
+  state.mult = 1.00;
+  state.crashAt = 1.1 + Math.random() * 5;
+  document.getElementById('planeIcon').classList.add('fly');
+  state.interval = setInterval(() => {
+    if (state.status !== 'flying') return;
+    state.mult += 0.04;
+    drawGraph();
+    if (state.mult >= state.crashAt) crash();
+  }, 100);
+}
+
+function crash() {
+  state.status = 'crashed';
+  clearInterval(state.interval);
+  state.interval = null;
+  const cm = state.mult;
+  document.getElementById('multBig').textContent = cm.toFixed(2) + 'x';
+  document.getElementById('multBig').classList.add('crashed');
+  document.getElementById('planeIcon').classList.remove('fly');
+  if (state.bet1) { showMsg(`❌ ፈነዳ! ${cm.toFixed(2)}x — ${state.bet1.amount} ተጠፋ`, false); state.bet1 = null; }
+  if (state.bet2) { state.bet2 = null; }
+  state.history.unshift(cm);
+  if (state.history.length > 20) state.history.pop();
+  renderHistory();
+  updateUI();
+  setTimeout(() => {
+    state.status = 'waiting';
+    state.mult = 1.00;
+    document.getElementById('multBig').classList.remove('show', 'crashed');
+    document.getElementById('planeIcon').style.left = '14px';
+    document.getElementById('planeIcon').style.bottom = '14px';
+    document.getElementById('graphSvg').innerHTML = '<line x1="0" y1="300" x2="400" y2="300" stroke="#2a2a6e" stroke-width="1" stroke-dasharray="4,4"/>';
+    updateUI();
+    scheduleNextRound();
+  }, 2500);
+}
+
+function scheduleNextRound() {
+  if (state.roundTimeout) clearTimeout(state.roundTimeout);
+  state.roundTimeout = setTimeout(() => {
+    if (state.status === 'waiting') startRound();
+  }, 1500);
+}
+
+function drawGraph() {
+  const m = state.mult;
+  document.getElementById('multBig').textContent = m.toFixed(2) + 'x';
+  document.getElementById('multBig').classList.add('show');
+  const maxX = 330, maxY = 240;
+  const pct = Math.min(1, (m - 1) / 5);
+  const x = 20 + pct * maxX;
+  const y = 300 - pct * maxY;
+  const svg = document.getElementById('graphSvg');
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fbbf2470"/>
+        <stop offset="100%" stop-color="#fbbf2400"/>
+      </linearGradient>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <line x1="0" y1="300" x2="400" y2="300" stroke="#2a2a6e" stroke-width="1" stroke-dasharray="4,4"/>
+    <path d="M 20 300 L 20 300 Q ${(20+x)/2} 300, ${x} ${y} L ${x} 300 Z" fill="url(#g)"/>
+    <path d="M 20 300 Q ${(20+x)/2} 300, ${x} ${y}" stroke="#fbbf24" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#glow)"/>
+    <circle cx="${x}" cy="${y}" r="7" fill="#fbbf24" filter="url(#glow)"/>
+  `;
+  document.getElementById('planeIcon').style.left = (x - 36) + 'px';
+  document.getElementById('planeIcon').style.bottom = (320 - y - 36) + 'px';
+}
+
+function renderHistory() {
+  document.getElementById('history').innerHTML = state.history.map(v => {
+    let c = 'hist-mid';
+    if (v < 1.5) c = 'hist-low';
+    else if (v > 5) c = 'hist-high';
+    return `<div class="hist-item ${c}">${v.toFixed(2)}x</div>`;
+  }).join('');
+}
+
+function showMsg(msg, win) {
+  const el = document.getElementById('resultMsg');
+  el.textContent = msg;
+  el.className = 'result ' + (win ? 'win' : 'lose');
+  setTimeout(() => { el.className = 'result'; }, 3000);
+}
+
+function switchTab(t, el) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const fake = [
+    {u:'2***7', a:'500.00', m:'1.49x'},
+    {u:'2***0', a:'121.00', m:'1.92x'},
+    {u:'2***8', a:'60.00', m:'1.96x'},
+    {u:'2***9', a:'115.00', m:'2.12x'},
+    {u:'2***5', a:'128.00', m:'1.02x'},
+  ];
+  document.getElementById('betsList').innerHTML = fake.map(f =>
+    `<div class="bet-item"><div><div class="u">${f.u}</div><div style="font-weight:700;font-size:15px;">Bet ${f.a}</div></div><div class="a">${f.m}</div></div>`
+  ).join('');
+}
+
+function goBack() { window.location.href = 'index.html'; }
+
+renderHistory();
+updateUI();
+switchTab('all', document.querySelector('.tab-btn'));
+
+// 🚀 AUTO START — ጨዋታ ሁልጊዜ ይሰራል
+setTimeout(() => { if (state.status === 'waiting') startRound(); }, 1500);
+</script>
+</body>
+</html>
